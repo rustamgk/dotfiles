@@ -727,6 +727,20 @@ if [[ -d "$HOME/.tmux/plugins/tpm" ]]; then
 fi
 
 # ============================================================================
+# 21b. Kubeconfigs (encrypted snapshot)
+# ============================================================================
+# Needs the passphrase, so only when there is a terminal. Later: make pull.
+if [[ -f "$DOTFILES_DIR/secrets/kube.tar.gpg" ]] && { : </dev/tty; } 2>/dev/null; then
+  log_section "Kubeconfigs"
+  read -rp "Restore ~/.kube configs from the encrypted snapshot? [Y/n] " ans </dev/tty || ans="n"
+  if [[ "$ans" != [nN]* ]]; then
+    bash "$DOTFILES_DIR/scripts/kube-sync.sh" import || log_warn "kube import failed — retry with: make kube-import"
+  else
+    log_info "Skipped. Later: cd $DOTFILES_DIR && make pull"
+  fi
+fi
+
+# ============================================================================
 # 22. Claude Code sessions + memory (optional, encrypted snapshot)
 # ============================================================================
 # Never automatic: needs the passphrase. Also available any time as
@@ -755,7 +769,9 @@ echo -e "  4. Fill in ${YELLOW}~/.zshrc.local${NC} with your secrets:"
 echo -e "     ${CYAN}export GITLAB_ACCESS_TOKEN='your-token'${NC}"
 echo -e "     ${CYAN}export AWS_ACCESS_KEY_ID='...'${NC}"
 echo -e "  5. Set up SSH keys: ${CYAN}ssh-keygen -t ed25519 -C 'rustam.gk@gmail.com'${NC}"
+echo -e "  6. AKS contexts (kubelogin azurecli): ${CYAN}az login${NC}  (WSL/headless: ${CYAN}az login --use-device-code${NC})"
+echo -e "  7. From now on, to pick up other machines' kube/zoxide/claude state: ${CYAN}make pull${NC}"
 if [[ "$IS_MACOS" == "true" ]]; then
-  echo -e "  6. ${YELLOW}macOS:${NC} Set terminal font to 'JetBrainsMono Nerd Font'"
+  echo -e "  8. ${YELLOW}macOS:${NC} Set terminal font to 'JetBrainsMono Nerd Font'"
   echo -e "     in iTerm2/Terminal/Alacritty preferences"
 fi

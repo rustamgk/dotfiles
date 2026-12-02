@@ -3,7 +3,7 @@
 # zoxide-sync.sh - Move zoxide's directory ranking between machines
 #
 # Usage:
-#   ./scripts/zoxide-sync.sh export   # zoxide db -> history/zoxide.txt
+#   ./scripts/zoxide-sync.sh export   # zoxide db -> history/zoxide.txt (merged)
 #   ./scripts/zoxide-sync.sh import   # history/zoxide.txt -> zoxide db
 #
 # zoxide's db.zo is binary and stores absolute paths (/Users/x/... on macOS,
@@ -11,6 +11,9 @@
 # under $HOME, stored as "~/rel/path<TAB>weight". Import re-adds each one with
 # `zoxide add` (repeated `weight` times so the ranking order is kept). That
 # works on any zoxide version.
+#
+# Export MERGES into the existing dump (max weight per dir), so exporting on
+# the Linux box doesn't drop dirs that only the Mac has visited.
 #
 # zoxide refuses dirs that don't exist, so import skips them. Clone your
 # workspaces, then re-run import: dirs already imported are tracked in a
@@ -25,6 +28,7 @@ ZO_DIR="${_ZO_DATA_DIR:-${XDG_DATA_HOME:-$HOME/.local/share}/zoxide}"
 MARK="$ZO_DIR/.dotfiles-imported"
 
 command -v zoxide >/dev/null || { echo "zoxide not installed" >&2; exit 1; }
+export _ZO_DOCTOR=0   # the "init at end of .zshrc" warning is meaningless in a script
 
 case "${1:-}" in
   export)
@@ -37,8 +41,14 @@ case "${1:-}" in
         if (path == home || index(path, home "/") != 1) next
         w = int(score / 4 + 0.5); if (w < 1) w = 1
         printf "~%s\t%d\n", substr(path, length(home) + 1), w
-      }' > "$DUMP"
-    echo "Exported $(wc -l < "$DUMP" | tr -d ' ') dirs -> $DUMP"
+      }' > "$DUMP.new"
+    # union with the existing dump, keep the higher weight, heaviest first
+    { [[ -f "$DUMP" ]] && cat "$DUMP"; cat "$DUMP.new"; } \
+      | awk -F'\t' 'NF == 2 { if (!($1 in w) || $2 > w[$1]) w[$1] = $2 }
+                    END { for (p in w) printf "%s\t%d\n", p, w[p] }' \
+      | LC_ALL=C sort -t$'\t' -k2,2nr -k1,1 > "$DUMP.tmp"
+    mv "$DUMP.tmp" "$DUMP"; rm -f "$DUMP.new"
+    echo "zoxide: exported $(wc -l < "$DUMP" | tr -d ' ') dirs -> $DUMP"
     ;;
   import)
     [[ -f "$DUMP" ]] || { echo "No dump at $DUMP" >&2; exit 1; }

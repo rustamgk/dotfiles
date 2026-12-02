@@ -52,6 +52,14 @@ need() { for c in "$@"; do command -v "$c" >/dev/null || die "$c not installed (
 
 export GPG_TTY="${GPG_TTY:-$(tty 2>/dev/null || true)}"
 
+# Which repo snapshot this machine last imported/exported (sync.sh pull skips it).
+SYNC_STATE="$CLAUDE_DIR/.dotfiles-sync"
+mark_synced() {
+  mkdir -p "$CLAUDE_DIR"
+  cat "$SECRETS_DIR/$PART_PREFIX"*.gpg | { if command -v sha256sum >/dev/null; then sha256sum; else shasum -a 256; fi; } \
+    | cut -d' ' -f1 > "$SYNC_STATE"
+}
+
 # Claude's project-folder encoding: every non-alphanumeric char becomes '-'.
 encode_path() { printf '%s' "$1" | sed 's/[^a-zA-Z0-9]/-/g'; }
 
@@ -207,6 +215,7 @@ case "${1:-}" in
     for p in "${parts[@]}"; do mv "$p" "$SECRETS_DIR/$(basename "$p").gpg"; done
     echo "Wrote ${#parts[@]} part(s), $(cat "$SECRETS_DIR/$PART_PREFIX"*.gpg | wc -c | awk '{printf "%.1f MB", $1/1048576}'):"
     ls -1 "$SECRETS_DIR/$PART_PREFIX"*.gpg | sed "s#^$DOTFILES_DIR/#  #"
+    mark_synced
     echo "Commit:  git add secrets/ && git commit -m 'sync: claude sessions snapshot' && git push"
     ;;
 
@@ -227,6 +236,7 @@ case "${1:-}" in
     [[ -n "$src_home" ]] || die "Snapshot has no manifest"
     echo "Snapshot: $(tr '\n' ' ' < "$tmp/x/$MANIFEST")"
     apply_tree "$tmp/x" "$src_home"
+    mark_synced
     ;;
 
   pull)

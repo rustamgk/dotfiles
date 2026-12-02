@@ -1,6 +1,6 @@
 # Makefile for Rustam's Development Environment
 
-.PHONY: help build run connect stop restart logs status clean bootstrap install sync claude-export claude-import claude-pull
+.PHONY: help build run connect stop restart logs status clean bootstrap install sync pull push kube-import kube-export zoxide-import zoxide-export claude-export claude-import claude-pull
 
 # Default target
 help:
@@ -10,6 +10,11 @@ help:
 	@echo "  make bootstrap  - Bootstrap full environment: macOS / Ubuntu / WSL2 (run once on new machine)"
 	@echo "  make install    - Link dotfiles configs to \$$HOME (idempotent)"
 	@echo "  make sync       - Sync current configs from \$$HOME into this repo"
+	@echo ""
+	@echo "Machine state (kubeconfigs, zoxide, Claude sessions):"
+	@echo "  make pull       - git pull + import everything that changed (asks passphrase only if needed)"
+	@echo "  make push       - export everything that changed + commit + push"
+	@echo "  make kube-import / kube-export / zoxide-import / zoxide-export - single steps"
 	@echo ""
 	@echo "Claude Code sessions + memory (gpg-encrypted in secrets/):"
 	@echo "  make claude-export            - Fresh encrypted snapshot of ~/.claude into secrets/"
@@ -48,6 +53,25 @@ sync:
 	@cp -v ~/.config/starship.toml configs/starship.toml
 	@cp -rv ~/.config/nvim/. configs/nvim/ 2>/dev/null || true
 	@echo "Done! Review changes with: git diff configs/"
+
+# Kubeconfigs + zoxide + Claude in one go (see scripts/sync.sh)
+pull:
+	@./scripts/sync.sh pull
+
+push:
+	@./scripts/sync.sh push
+
+kube-import:
+	@./scripts/kube-sync.sh import
+
+kube-export:
+	@./scripts/kube-sync.sh export
+
+zoxide-import:
+	@./scripts/zoxide-sync.sh import
+
+zoxide-export:
+	@./scripts/zoxide-sync.sh export
 
 # Claude Code sessions + memory (see scripts/claude-sync.sh)
 claude-export:
