@@ -29,7 +29,9 @@ require("lazy").setup({
     { import = "lazyvim.plugins.extras.linting.eslint" },
     { import = "lazyvim.plugins.extras.editor.telescope" },
     { import = "lazyvim.plugins.extras.ui.mini-animate" },
-    { import = "lazyvim.plugins.extras.coding.copilot" },
+    { import = "lazyvim.plugins.extras.ai.copilot" },
+    { import = "lazyvim.plugins.extras.util.rest" }, -- kulala.nvim, no luarocks needed
+    { import = "lazyvim.plugins.extras.ui.dashboard-nvim" }, -- custom header in plugins/ui.lua
     
     -- Import our custom plugins
     { import = "plugins" },

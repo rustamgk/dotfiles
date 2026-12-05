@@ -56,19 +56,8 @@ return {
     build = function() vim.fn["mkdp#util#install"]() end,
   },
 
-  -- REST client for API testing (rest-nvim v2 API)
-  {
-    "rest-nvim/rest.nvim",
-    ft = { "http" },
-    dependencies = {
-      "nvim-treesitter/nvim-treesitter",
-    },
-    config = function()
-      require("rest-nvim").setup()
-    end,
-    keys = {
-      { "<leader>rr", "<cmd>Rest run<cr>",      desc = "Run REST request" },
-      { "<leader>rl", "<cmd>Rest run last<cr>", desc = "Re-run last REST request" },
-    },
-  },
+  -- REST client: lazyvim.plugins.extras.util.rest (kulala.nvim, <leader>R...).
+  -- Pinned to v5: from v6 on it downloads kulala-core, which asks for a paid
+  -- license token on first use (an inputsecret() prompt that blocks nvim).
+  { "mistweaverco/kulala.nvim", tag = "v5.3.4" },
 }

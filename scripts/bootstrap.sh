@@ -143,6 +143,8 @@ COMMON_BREW_PACKAGES=(
   ranger
   kustomize
   openvpn
+  # linters/formatters wired into nvim (configs/nvim/lua/plugins/lsp.lua)
+  shellcheck yamllint yamlfmt hadolint tflint shfmt black isort flake8
   stern
   awscli
   azure-cli

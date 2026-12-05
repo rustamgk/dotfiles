@@ -109,7 +109,7 @@ return {
             icon = " ",
             desc = "File Explorer                           ",
             key = "e",
-            action = "Neotree",
+            action = function() Snacks.explorer() end,
           },
           {
             icon = " ",
