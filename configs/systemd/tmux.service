@@ -2,12 +2,13 @@
 # Replaces the unit tmux-continuum generates (@continuum-boot 'on'); continuum
 # only writes its own unit when none exists, so this one is kept.
 #
-# Difference from continuum's unit: its ExecStop runs resurrect's save.sh
-# unconditionally. When the server has already exited (last session closed,
-# kill-server, WSL shutting down) systemd still runs ExecStop, save.sh writes
-# an EMPTY save, and `last` is pointed at it. The next restore then has
-# nothing to recreate and kills session 0 -> tmux exits. Only save while a
-# server is actually running.
+# Difference from continuum's unit: its ExecStop runs resurrect's save.sh.
+# Don't save on stop at all. tmux 3.5+ runs every pane in its own systemd
+# scope (tmux-spawn-*.scope), and on shutdown systemd stops those scopes at
+# the same moment as this service - so a save taken here sees only the panes
+# not yet killed (1 of 8 on 2026-12-11) and becomes `last`, and every later
+# restore brings back that stub. continuum's 15-min autosave keeps the state;
+# resurrect-guard.sh also drops any save taken while the system is stopping.
 [Unit]
 Description=tmux default session (detached)
 Documentation=man:tmux(1)
@@ -16,7 +17,7 @@ Documentation=man:tmux(1)
 Type=forking
 Environment=DISPLAY=:0
 ExecStart=/usr/bin/tmux new-session -d
-ExecStop=/bin/sh -c '/usr/bin/tmux has-session 2>/dev/null || exit 0; %h/.tmux/plugins/tmux-resurrect/scripts/save.sh quiet; /usr/bin/tmux kill-server'
+ExecStop=/bin/sh -c '/usr/bin/tmux kill-server 2>/dev/null || true'
 KillMode=control-group
 RestartSec=2
 

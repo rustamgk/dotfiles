@@ -39,12 +39,20 @@ if [[ "${1:-}" == "--restore" ]]; then
   exit 0
 fi
 
-# post-save-layout: $1 is the save just written. If it has no panes, copy the
-# previous save over it; resurrect then sees "no change", deletes it and keeps
-# `last` as is.
+# post-save-layout: $1 is the save just written. If it has no panes, or it was
+# taken while the machine is shutting down (systemd is killing panes, so the
+# save is partial), copy the previous save over it; resurrect then sees
+# "no change", deletes it and keeps `last` as is.
+shutting_down() {
+  local s
+  for s in "$(systemctl --user is-system-running 2>/dev/null)" "$(systemctl is-system-running 2>/dev/null)"; do
+    [[ "$s" == stopping ]] && return 0
+  done
+  return 1
+}
 save_file="$1"
 [[ -f "$save_file" ]] || exit 0
-has_panes "$save_file" && exit 0
+has_panes "$save_file" && ! shutting_down && exit 0
 prev="$(readlink -f "$(dirname "$save_file")/last" 2>/dev/null)"
 if [[ -n "$prev" && "$prev" != "$(readlink -f "$save_file")" ]] && has_panes "$prev"; then
   cat "$prev" > "$save_file"
