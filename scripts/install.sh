@@ -251,8 +251,9 @@ done
 link_file "$ALA_SRC/$ala_entry" "$HOME/.config/alacritty/alacritty.toml"
 
 # WSL: alacritty.exe reads %APPDATA%\alacritty and can't follow WSL symlinks,
-# so copy there (re-run install after editing), plus the quake-mode AHK script
-# and a shell:startup shortcut for it.
+# so copy there (re-run install after editing), plus the quake-mode AHK script.
+# Its shell:startup shortcut is opt-in (ALACRITTY_QUAKE=1): Windows Terminal is
+# the main terminal, and Alacritty can't draw colour emoji on Windows.
 if grep -qi microsoft /proc/version 2>/dev/null && command -v cmd.exe >/dev/null 2>&1; then
   win_appdata="$(cd /mnt/c 2>/dev/null && cmd.exe /c 'echo %APPDATA%' 2>/dev/null | tr -d '\r')"
   if [[ -n "$win_appdata" && "$win_appdata" != "%APPDATA%" ]]; then
@@ -269,14 +270,15 @@ if grep -qi microsoft /proc/version 2>/dev/null && command -v cmd.exe >/dev/null
       cp "$ALA_SRC/themes/ayu-mirage.toml" "$win_ala/themes/"
       log_success "Windows Alacritty config -> $win_appdata\\alacritty"
       ahk_win="$win_appdata\\alacritty\\alacritty-quake.ahk"
-      (cd /mnt/c && powershell.exe -NoProfile -Command "
+      # Opt-in: Windows Terminal stays the default; ALACRITTY_QUAKE=1 ./scripts/install.sh
+      [[ "${ALACRITTY_QUAKE:-0}" == 1 ]] && (cd /mnt/c && powershell.exe -NoProfile -Command "
         \$lnk = Join-Path ([Environment]::GetFolderPath('Startup')) 'alacritty-quake.lnk'
         \$s = (New-Object -ComObject WScript.Shell).CreateShortcut(\$lnk)
         \$s.TargetPath = '$ahk_win'
         \$s.WorkingDirectory = '$win_appdata\\alacritty'
         \$s.Save()" >/dev/null 2>&1) \
         && log_success "Startup shortcut: alacritty-quake.lnk (Win+\` quake terminal)" \
-        || log_skip "could not create the startup shortcut for alacritty-quake.ahk"
+        || log_skip "alacritty-quake startup shortcut not created (opt-in: ALACRITTY_QUAKE=1)"
     fi
   fi
 fi
