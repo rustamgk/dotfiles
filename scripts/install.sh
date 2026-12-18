@@ -284,6 +284,31 @@ if grep -qi microsoft /proc/version 2>/dev/null && command -v cmd.exe >/dev/null
 fi
 
 # ============================================================================
+# Windows Terminal (WSL only): configs/windows-terminal/settings.json
+# ============================================================================
+# WT rewrites its settings.json when you change anything in its Settings UI;
+# pull those changes back into the repo with `make sync`.
+if grep -qi microsoft /proc/version 2>/dev/null; then
+  echo -e "\n${BLUE}--- Windows Terminal ---${NC}"
+  wt_dir="$(ls -d /mnt/c/Users/*/AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState 2>/dev/null | head -1)"
+  wt_src="$CONFIGS_DIR/windows-terminal/settings.json"
+  if [[ -z "$wt_dir" ]]; then
+    log_skip "Windows Terminal not installed (no LocalState folder)"
+  elif [[ -f "$wt_dir/settings.json" ]] && diff -q <(tr -d '\r' < "$wt_dir/settings.json") "$wt_src" >/dev/null; then
+    log_skip "Windows Terminal settings.json (already up to date)"
+  elif [[ "$DRY_RUN" == "true" ]]; then
+    log_dry "$wt_src -> $wt_dir/settings.json"
+  else
+    if [[ -f "$wt_dir/settings.json" ]]; then
+      cp "$wt_dir/settings.json" "$wt_dir/settings.json.bak.$(date +%Y%m%d_%H%M%S)"
+      log_backup "previous Windows Terminal settings.json kept next to it as .bak.<timestamp>"
+    fi
+    cp "$wt_src" "$wt_dir/settings.json"
+    log_success "Windows Terminal settings.json (WT reloads it automatically)"
+  fi
+fi
+
+# ============================================================================
 # Terminal themes (optional, only if relevant dirs exist)
 # ============================================================================
 echo -e "\n${BLUE}--- Terminal themes ---${NC}"

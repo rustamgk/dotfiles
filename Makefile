@@ -52,6 +52,8 @@ sync:
 	@cp -v ~/.gitconfig configs/.gitconfig
 	@cp -v ~/.config/starship.toml configs/starship.toml
 	@cp -rv ~/.config/nvim/. configs/nvim/ 2>/dev/null || true
+	@f="$$(ls /mnt/c/Users/*/AppData/Local/Packages/Microsoft.WindowsTerminal_8wekyb3d8bbwe/LocalState/settings.json 2>/dev/null | head -1)"; \
+	  if [ -n "$$f" ]; then tr -d '\r' < "$$f" > configs/windows-terminal/settings.json && echo "Windows Terminal settings -> configs/windows-terminal/settings.json"; fi
 	@echo "Done! Review changes with: git diff configs/"
 
 # Kubeconfigs + zoxide + Claude in one go (see scripts/sync.sh)
