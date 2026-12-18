@@ -1,0 +1,3 @@
+# Linux entry point - linked as ~/.config/alacritty/alacritty.toml by install.sh
+[general]
+import = ["base.toml"]

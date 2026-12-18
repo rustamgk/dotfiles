@@ -237,6 +237,51 @@ link_file "$CONFIGS_DIR/kitty.conf" "$HOME/.config/kitty/kitty.conf"
 link_file "$CONFIGS_DIR/quick-access-terminal.conf" "$HOME/.config/kitty/quick-access-terminal.conf"
 
 # ============================================================================
+# Alacritty (configs/alacritty: base.toml + per-OS entry point as alacritty.toml)
+# ============================================================================
+echo -e "\n${BLUE}--- Alacritty ---${NC}"
+ALA_SRC="$CONFIGS_DIR/alacritty"
+case "$(uname -s)" in
+  Darwin) ala_entry="macos.toml" ;;
+  *)      ala_entry="linux.toml" ;;
+esac
+for f in base.toml quake.toml themes/ayu-mirage.toml; do
+  link_file "$ALA_SRC/$f" "$HOME/.config/alacritty/$f"
+done
+link_file "$ALA_SRC/$ala_entry" "$HOME/.config/alacritty/alacritty.toml"
+
+# WSL: alacritty.exe reads %APPDATA%\alacritty and can't follow WSL symlinks,
+# so copy there (re-run install after editing), plus the quake-mode AHK script
+# and a shell:startup shortcut for it.
+if grep -qi microsoft /proc/version 2>/dev/null && command -v cmd.exe >/dev/null 2>&1; then
+  win_appdata="$(cd /mnt/c 2>/dev/null && cmd.exe /c 'echo %APPDATA%' 2>/dev/null | tr -d '\r')"
+  if [[ -n "$win_appdata" && "$win_appdata" != "%APPDATA%" ]]; then
+    win_ala="$(wslpath "$win_appdata")/alacritty"
+    if [[ "$DRY_RUN" == "true" ]]; then
+      log_dry "copy $ALA_SRC -> $win_ala (windows.toml as alacritty.toml) + startup shortcut"
+    else
+      mkdir -p "$win_ala/themes"
+      if [[ -f "$win_ala/alacritty.toml" ]] && ! cmp -s "$ALA_SRC/windows.toml" "$win_ala/alacritty.toml"; then
+        cp "$win_ala/alacritty.toml" "$win_ala/alacritty.toml.bak.$(date +%Y%m%d_%H%M%S)"
+      fi
+      cp "$ALA_SRC/windows.toml" "$win_ala/alacritty.toml"
+      cp "$ALA_SRC/base.toml" "$ALA_SRC/quake.toml" "$ALA_SRC/alacritty-quake.ahk" "$win_ala/"
+      cp "$ALA_SRC/themes/ayu-mirage.toml" "$win_ala/themes/"
+      log_success "Windows Alacritty config -> $win_appdata\\alacritty"
+      ahk_win="$win_appdata\\alacritty\\alacritty-quake.ahk"
+      (cd /mnt/c && powershell.exe -NoProfile -Command "
+        \$lnk = Join-Path ([Environment]::GetFolderPath('Startup')) 'alacritty-quake.lnk'
+        \$s = (New-Object -ComObject WScript.Shell).CreateShortcut(\$lnk)
+        \$s.TargetPath = '$ahk_win'
+        \$s.WorkingDirectory = '$win_appdata\\alacritty'
+        \$s.Save()" >/dev/null 2>&1) \
+        && log_success "Startup shortcut: alacritty-quake.lnk (Win+\` quake terminal)" \
+        || log_skip "could not create the startup shortcut for alacritty-quake.ahk"
+    fi
+  fi
+fi
+
+# ============================================================================
 # Terminal themes (optional, only if relevant dirs exist)
 # ============================================================================
 echo -e "\n${BLUE}--- Terminal themes ---${NC}"

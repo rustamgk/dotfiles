@@ -1,0 +1,80 @@
+# =============================================================================
+# Alacritty - shared settings (Windows, macOS, Linux)
+# Managed via: github.com/rustamgk/dotfiles  (configs/alacritty/)
+#
+#   base.toml               this file: everything that is the same everywhere
+#   themes/ayu-mirage.toml  colours (same values as the Windows Terminal scheme)
+#   windows.toml / macos.toml / linux.toml
+#                           per-OS entry point, installed AS alacritty.toml; it
+#                           imports this file and overrides what differs
+#                           (an importing file always wins over its imports)
+#   quake.toml              drop-down window, see alacritty-quake.ahk (Windows)
+#
+# Install:  ./scripts/install.sh   (on WSL it also copies everything to
+#           %APPDATA%\alacritty, where alacritty.exe looks for its config)
+# Docs:     man 5 alacritty  /  https://alacritty.org/config-alacritty.html
+# =============================================================================
+
+[general]
+import = ["themes/ayu-mirage.toml"]
+live_config_reload = true
+
+[env]
+# Same TERM as Windows Terminal/kitty: tmux's terminal-features (clipboard,
+# cursor styles) match xterm*, and no extra terminfo is needed over ssh.
+TERM = "xterm-256color"
+
+[font]
+normal = { family = "Pragmasevka Nerd Font", style = "Regular" }
+bold = { family = "Pragmasevka Nerd Font", style = "Bold" }
+italic = { family = "Pragmasevka Nerd Font", style = "Italic" }
+bold_italic = { family = "Pragmasevka Nerd Font", style = "Bold Italic" }
+size = 11.0                 # Windows Terminal uses 11; macos.toml bumps it
+
+[window]
+padding = { x = 8, y = 6 }
+dynamic_padding = true      # spread leftover pixels evenly instead of a gap at the bottom/right
+dimensions = { columns = 140, lines = 40 }
+opacity = 1.0
+dynamic_title = true        # show what tmux/the shell sets as title
+
+[scrolling]
+history = 10000             # tmux keeps the real scrollback
+multiplier = 3
+
+[cursor]
+style = { shape = "Underline", blinking = "Off" }   # WT: cursorShape underscore
+unfocused_hollow = true
+thickness = 0.15
+
+[selection]
+save_to_clipboard = true    # copy on select, like WT copyOnSelect / kitty copy_on_select
+
+[mouse]
+hide_when_typing = true
+
+[bell]
+duration = 0
+
+# Click a URL (or Ctrl+Shift+O to hint them all) to open it.
+[[hints.enabled]]
+command = { program = "xdg-open" }    # overridden in windows.toml / macos.toml
+hyperlinks = true
+post_processing = true
+persist = false
+mouse = { enabled = true }
+binding = { key = "O", mods = "Control|Shift" }
+regex = "(ipfs:|ipns:|magnet:|mailto:|gemini://|gopher://|https://|http://|news:|file:|git://|ssh:|ftp://)[^\u0000-\u001F\u007F-\u009F<>\"\\s{-}\\^⟨⟩`\\\\]+"
+
+[keyboard]
+bindings = [
+  # Shift+Enter = newline without submitting (Claude Code, other TUIs)
+  { key = "Enter", mods = "Shift", chars = "\u001b\r" },
+  # Ctrl+Shift+N: new window in the same cwd/shell
+  { key = "N", mods = "Control|Shift", action = "SpawnNewInstance" },
+  # Font size (also Ctrl+= / Ctrl+- / Ctrl+0 by default)
+  { key = "Equals", mods = "Control|Shift", action = "IncreaseFontSize" },
+  # Ctrl+Shift+C / Ctrl+Shift+V copy/paste, Ctrl+Shift+F search and
+  # Ctrl+Shift+Space vi mode are Alacritty defaults. Plain Ctrl+V stays with
+  # the shell/nvim (visual block); mac-keys.ahk maps Alt+C/V to Ctrl+Shift+C/V.
+]

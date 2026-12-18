@@ -1,0 +1,19 @@
+# macOS entry point - linked as ~/.config/alacritty/alacritty.toml by install.sh
+[general]
+import = ["base.toml"]
+
+[font]
+size = 14.0                 # same as kitty on the Mac
+
+[window]
+option_as_alt = "Both"      # Option works as Alt/Meta in the shell and tmux
+decorations = "Buttonless"
+
+[[hints.enabled]]
+command = { program = "open" }
+hyperlinks = true
+post_processing = true
+persist = false
+mouse = { enabled = true }
+binding = { key = "O", mods = "Control|Shift" }
+regex = "(ipfs:|ipns:|magnet:|mailto:|gemini://|gopher://|https://|http://|news:|file:|git://|ssh:|ftp://)[^\u0000-\u001F\u007F-\u009F<>\"\\s{-}\\^⟨⟩`\\\\]+"

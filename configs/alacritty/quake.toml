@@ -1,0 +1,15 @@
+# Drop-down ("quake") window. Started by alacritty-quake.ahk on Windows:
+#   alacritty.exe --config-file quake.toml
+# Size/position are set by the AHK script (full width of the monitor under the
+# mouse, top edge), since Alacritty can only size windows in rows/columns.
+[general]
+import = ["alacritty.toml"]
+
+[window]
+title = "alacritty-quake"   # the AHK script finds the window by this title
+dynamic_title = false       # ...so tmux/the shell must not change it
+decorations = "None"
+opacity = 0.92              # like the kitty quick-access window
+blur = true
+padding = { x = 10, y = 8 }
+startup_mode = "Windowed"

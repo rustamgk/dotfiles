@@ -1,0 +1,23 @@
+# Windows entry point - installed as %APPDATA%\alacritty\alacritty.toml by
+# scripts/install.sh (run on WSL), together with base.toml and themes/.
+[general]
+import = ["base.toml"]
+
+# Default shell: the Ubuntu WSL distro, starting in the Linux home
+# (like the Windows Terminal "Ubuntu" profile). tmux auto-attaches from .zshrc.
+[terminal.shell]
+program = "wsl.exe"
+args = ["--distribution", "Ubuntu", "--cd", "~"]
+
+[window]
+decorations = "Full"
+startup_mode = "Windowed"
+
+[[hints.enabled]]
+command = { program = "cmd", args = ["/c", "start", ""] }
+hyperlinks = true
+post_processing = true
+persist = false
+mouse = { enabled = true }
+binding = { key = "O", mods = "Control|Shift" }
+regex = "(ipfs:|ipns:|magnet:|mailto:|gemini://|gopher://|https://|http://|news:|file:|git://|ssh:|ftp://)[^\u0000-\u001F\u007F-\u009F<>\"\\s{-}\\^⟨⟩`\\\\]+"
